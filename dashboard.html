@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoConnect - Rural Neonatal Care Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --primary-light: #eff6ff;
+            --success: #10b981;
+            --success-light: #ecfdf5;
+            --warning: #f59e0b;
+            --warning-light: #fffbeb;
+            --danger: #ef4444;
+            --danger-light: #fef2f2;
+            --gray-900: #111827;
+            --gray-800: #1f2937;
+            --gray-700: #374151;
+            --gray-600: #4b5563;
+            --gray-500: #6b7280;
+            --gray-400: #9ca3af;
+            --gray-300: #d1d5db;
+            --gray-200: #e5e7eb;
+            --gray-100: #f3f4f6;
+            --gray-50: #f9fafb;
+            --white: #ffffff;
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            --sidebar-width: 260px;
+        }
+
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+            min-height: 100vh;
+            display: flex;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: var(--sidebar-width);
+            background-color: var(--white);
+            border-right: 1px solid var(--gray-200);
+            position: fixed;
+            top: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 50;
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .sidebar-brand {
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 24px;
+            border-bottom: 1px solid var(--gray-200);
+            gap: 12px;
+        }
+
+        .sidebar-logo {
+            width: 32px;
+            height: 32px;
+            background: var(--primary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .sidebar-brand span {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--gray-900);
+            letter-spacing: -0.025em;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            overflow-y: auto;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gray-600);
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background-color: var(--gray-50);
+            color: var(--gray-900);
+        }
+
+        .nav-link.active {
+            background-color: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .sidebar-footer {
+            padding: 24px;
+            border-top: 1px solid var(--gray-200);
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background-color: var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-600);
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: var(--gray-500);
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== HEADER ===== */
+        .header {
+            height: 64px;
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+        }
+
+        .header-left h1 {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+
+        .btn-white {
+            background: var(--white);
+            border-color: var(--gray-200);
+            color: var(--gray-700);
+        }
+
+        .btn-white:hover {
+            border-color: var(--gray-300);
+            background: var(--gray-50);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--gray-500);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .icon-btn:hover {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 8px;
+            height: 8px;
+            background: var(--danger);
+            border-radius: 50%;
+            border: 2px solid var(--white);
+        }
+
+        /* ===== DASHBOARD CONTENT ===== */
+        .dashboard-container {
+            padding: 32px;
+            max-width: 1600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .stat-card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 24px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--gray-900);
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--gray-500);
+        }
+
+        .trend-badge {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 12px;
+            font-weight: 500;
+            padding: 2px 8px;
+            border-radius: 12px;
+        }
+
+        .trend-up {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .trend-down {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        /* ===== GRID LAYOUTS ===== */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+        }
+
+        .card {
+            background: var(--white);
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--gray-200);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* ===== MAP ===== */
+        #village-map {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        /* ===== ACTIVITY FEED ===== */
+        .feed-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .feed-item {
+            display: flex;
+            gap: 12px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        .feed-item:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .feed-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 14px;
+        }
+
+        .feed-content h5 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 2px;
+        }
+
+        .feed-content p {
+            font-size: 13px;
+            color: var(--gray-600);
+            margin-bottom: 4px;
+        }
+
+        .feed-meta {
+            font-size: 12px;
+            color: var(--gray-400);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* ===== TABLES ===== */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 24px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--gray-500);
+            letter-spacing: 0.05em;
+            background: var(--gray-50);
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        td {
+            padding: 16px 24px;
+            font-size: 14px;
+            color: var(--gray-700);
+            border-bottom: 1px solid var(--gray-100);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-success {
+            background: var(--success-light);
+            color: var(--success);
+        }
+
+        .status-warning {
+            background: var(--warning-light);
+            color: var(--warning);
+        }
+
+        .status-danger {
+            background: var(--danger-light);
+            color: var(--danger);
+        }
+
+        /* ===== PROGRESS BARS ===== */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: var(--gray-100);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        /* ===== UTILITIES ===== */
+        .w-full {
+            width: 100%;
+        }
+
+        .h-full {
+            height: 100%;
+        }
+
+        .bg-blue-50 {
+            background-color: var(--primary-light);
+        }
+
+        .text-blue-600 {
+            color: var(--primary);
+        }
+
+        .bg-red-50 {
+            background-color: var(--danger-light);
+        }
+
+        .text-red-600 {
+            color: var(--danger);
+        }
+
+        .bg-green-50 {
+            background-color: var(--success-light);
+        }
+
+        .text-green-600 {
+            color: var(--success);
+        }
+
+        .bg-orange-50 {
+            background-color: var(--warning-light);
+        }
+
+        .text-orange-600 {
+            color: var(--warning);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 1280px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .grid-2,
+            .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            margin-right: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="sidebar-logo">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2v20M2 12h20" stroke-linecap="round" />
+                </svg>
+            </div>
+            <span>NeoConnect</span>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="#" class="nav-link active">
+                <span class="nav-icon">📊</span>
+                Dashboard
+            </a>
+            <a href="#" class="nav-link">
+                <span class="nav-icon">🗺️</span>
+                Risk Map
+            </a>
+            <a href="#" class="nav-link">
+                <span class="nav-icon">👨‍⚕️</span>
+                ASHA Workers
+            </a>
+            <a href="#" class="nav-link">
+                <span class="nav-icon">🏥</span>
+                Micro-Hubs
+            </a>
+            <a href="#" class="nav-link">
+                <span class="nav-icon">📑</span>
+                Reports
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="user-profile">
+                <div class="avatar">DR</div>
+                <div class="user-info">
+                    <h4>Dr. Rajesh Kumar</h4>
+                    <p>Chief Medical Officer</p>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left" style="display: flex; align-items: center;">
+                <button class="menu-toggle" onclick="toggleSidebar()">☰</button>
+                <h1>Dashboard Overview</h1>
+            </div>
+            <div class="header-actions">
+                <button class="icon-btn">
+                    <span class="notification-badge"></span>
+                    🔔
+                </button>
+                <button class="btn btn-white">
+                    Filter: This Month
+                </button>
+                <button class="btn btn-primary">
+                    Download Report
+                </button>
+            </div>
+        </header>
+
+        <!-- Dashboard Body -->
+        <main class="dashboard-container">
+
+            <!-- Key Metrics -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon bg-blue-50 text-blue-600">👥</div>
+                        <div class="trend-badge trend-up">
+                            📈 +12%
+                        </div>
+                    </div>
+                    <div class="stat-value" id="stat-total">2,847</div>
+                    <div class="stat-label">Pregnancies Screened</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon bg-red-50 text-red-600">⚠️</div>
+                        <div class="trend-badge trend-down">
+                            📉 -2%
+                        </div>
+                    </div>
+                    <div class="stat-value" id="stat-high-risk">312</div>
+                    <div class="stat-label">High-Risk Cases</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon bg-green-50 text-green-600">👶</div>
+                        <div class="trend-badge trend-up">
+                            📈 +5%
+                        </div>
+                    </div>
+                    <div class="stat-value" id="stat-saved">38</div>
+                    <div class="stat-label">Critical Interventions</div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-header">
+                        <div class="stat-icon bg-orange-50 text-orange-600">🏥</div>
+                        <div class="trend-badge trend-up">
+                            27%
+                        </div>
+                    </div>
+                    <div class="stat-value" id="stat-beds">4/15</div>
+                    <div class="stat-label">Micro-Hub Capacity</div>
+                </div>
+            </div>
+
+            <!-- Main Grid: Map & Activity -->
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Geographic Risk Distribution</h3>
+                        <button class="btn btn-white" style="padding: 4px 12px; font-size: 12px;">Expand View</button>
+                    </div>
+                    <div class="card-body" style="padding: 0;">
+                        <div id="village-map"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Live Activity Feed</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="feed-list">
+                            <div class="feed-item">
+                                <div class="feed-icon bg-red-50 text-red-600">⚠️</div>
+                                <div class="feed-content">
+                                    <h5>High Risk Detected</h5>
+                                    <p>Pune District • ASHA: Geeta Devi</p>
+                                    <div class="feed-meta">
+                                        <span>🕒 10 mins ago</span>
+                                        <span>🚨 Immediate Action</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="feed-item">
+                                <div class="feed-icon bg-green-50 text-green-600">✅</div>
+                                <div class="feed-content">
+                                    <h5>Checkup Completed</h5>
+                                    <p>Nashik • ASHA: Savitri Rao</p>
+                                    <div class="feed-meta">
+                                        <span>🕒 25 mins ago</span>
+                                        <span>📋 Report Filed</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="feed-item">
+                                <div class="feed-icon bg-blue-50 text-blue-600">🏥</div>
+                                <div class="feed-content">
+                                    <h5>Admission Referral</h5>
+                                    <p>Thane • Hub B</p>
+                                    <div class="feed-meta">
+                                        <span>🕒 45 mins ago</span>
+                                        <span>🚑 Transport Arranged</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- More items... -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Grid: Charts & Table -->
+            <div class="grid-2" style="grid-template-columns: 1fr 1fr;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Screening Activity Trend</h3>
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 300px;">
+                            <canvas id="trends-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Micro-Hub Utilization</h3>
+                    </div>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Hub Name</th>
+                                    <th>Region</th>
+                                    <th>Capacity</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Hub A (Khandala)</strong></td>
+                                    <td>Pune District</td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <div class="progress-bar" style="width: 80px;">
+                                                <div class="progress-fill bg-green-50"
+                                                    style="width: 25%; background: var(--success);"></div>
+                                            </div>
+                                            <span style="font-size: 12px;">25%</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="status-badge status-success">Available</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Hub C (Karjat)</strong></td>
+                                    <td>Raigad</td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <div class="progress-bar" style="width: 80px;">
+                                                <div class="progress-fill"
+                                                    style="width: 90%; background: var(--danger);"></div>
+                                            </div>
+                                            <span style="font-size: 12px;">90%</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="status-badge status-danger">Critical</span></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Hub B (Lonavala)</strong></td>
+                                    <td>Pune District</td>
+                                    <td>
+                                        <div style="display: flex; align-items: center; gap: 8px;">
+                                            <div class="progress-bar" style="width: 80px;">
+                                                <div class="progress-fill"
+                                                    style="width: 40%; background: var(--warning);"></div>
+                                            </div>
+                                            <span style="font-size: 12px;">40%</span>
+                                        </div>
+                                    </td>
+                                    <td><span class="status-badge status-success">Available</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script>
+        // Toggle Sidebar
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // Initialize Map
+        (function initMap() {
+            const map = L.map('village-map', {
+                center: [19.0, 75.0],
+                zoom: 7,
+                zoomControl: false,
+                attributionControl: false
+            });
+
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+                maxZoom: 19
+            }).addTo(map);
+
+            const pins = [
+                { lat: 18.52, lng: 73.85, color: '#ef4444', name: 'Pune District' },
+                { lat: 19.99, lng: 73.78, color: '#f59e0b', name: 'Nashik' },
+                { lat: 21.14, lng: 79.08, color: '#ef4444', name: 'Nagpur' },
+                { lat: 19.87, lng: 75.34, color: '#10b981', name: 'Aurangabad' }
+            ];
+
+            pins.forEach(pin => {
+                const icon = L.divIcon({
+                    className: '',
+                    html: `<div style="width: 12px; height: 12px; background: ${pin.color}; border-radius: 50%; border: 2px solid white; box-shadow: 0 2px 4px rgba(0,0,0,0.2);"></div>`
+                });
+                L.marker([pin.lat, pin.lng], { icon }).addTo(map);
+            });
+        })();
+
+        // Initialize Chart
+        (function initChart() {
+            const ctx = document.getElementById('trends-chart').getContext('2d');
+
+            // Gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+            gradient.addColorStop(0, 'rgba(37, 99, 235, 0.1)');
+            gradient.addColorStop(1, 'rgba(37, 99, 235, 0)');
+
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Week 1', 'Week 2', 'Week 3', 'Week 4', 'Week 5'],
+                    datasets: [{
+                        label: 'Total Scans',
+                        data: [150, 230, 180, 320, 290],
+                        borderColor: '#2563eb',
+                        backgroundColor: gradient,
+                        borderWidth: 2,
+                        pointBackgroundColor: '#2563eb',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2,
+                        pointRadius: 4,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1f2937',
+                            padding: 12,
+                            cornerRadius: 8,
+                            titleFont: { family: 'Inter', size: 13 },
+                            bodyFont: { family: 'Inter', size: 13 }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { borderDash: [4, 4], color: '#f3f4f6' },
+                            ticks: { font: { family: 'Inter', size: 11 }, color: '#9ca3af' }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { family: 'Inter', size: 11 }, color: '#9ca3af' }
+                        }
+                    }
+                }
+            });
+        })();
+
+        // ===== LIVE DATA LOADING =====
+        async function loadData() {
+            try {
+                const statsResp = await fetch('/api/stats');
+                if (statsResp.ok) {
+                    const stats = await statsResp.json();
+                    if (stats.total) document.getElementById('stat-total').textContent = stats.total.toLocaleString();
+                    if (stats.high) document.getElementById('stat-high-risk').textContent = stats.high.toLocaleString();
+                    // Optional: Update other stats if available in the API
+                }
+            } catch (e) {
+                console.error("Failed to load live data", e);
+            }
+        }
+
+        // Load on start
+        loadData();
+        // Auto-refresh every 15s
+        setInterval(loadData, 15000);
+    </script>
+</body>
+
+</html>

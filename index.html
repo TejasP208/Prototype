@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NeoConnect — Who Are You?</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ===== RESET & BASE ===== */
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #0a0e1a;
+            color: #e2e8f0;
+            overflow-x: hidden;
+        }
+
+        /* ===== ANIMATED BACKGROUND ===== */
+        .bg-canvas {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .bg-canvas .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.35;
+            animation: float 18s ease-in-out infinite;
+        }
+
+        .bg-canvas .orb-1 {
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, #10b981, #059669);
+            top: -150px;
+            left: -100px;
+            animation-delay: 0s;
+        }
+
+        .bg-canvas .orb-2 {
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, #3b82f6, #6366f1);
+            bottom: -100px;
+            right: -80px;
+            animation-delay: -6s;
+        }
+
+        .bg-canvas .orb-3 {
+            width: 350px;
+            height: 350px;
+            background: radial-gradient(circle, #f59e0b, #ef4444);
+            top: 40%;
+            left: 55%;
+            animation-delay: -12s;
+            opacity: 0.18;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(30px, -40px) scale(1.05);
+            }
+
+            66% {
+                transform: translate(-20px, 20px) scale(0.95);
+            }
+        }
+
+        /* ===== NOISE OVERLAY ===== */
+        .noise {
+            position: fixed;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        /* ===== HEADER ===== */
+        .top-bar {
+            position: relative;
+            z-index: 10;
+            padding: 28px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #10b981, #059669);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 24px rgba(16, 185, 129, 0.35);
+        }
+
+        .brand-icon svg {
+            width: 26px;
+            height: 26px;
+        }
+
+        .brand-text {
+            font-size: 26px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, #fff 30%, #94a3b8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .top-bar-tagline {
+            font-size: 13px;
+            font-weight: 500;
+            color: #64748b;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 10;
+            padding: 0 24px 60px;
+        }
+
+        .heading-group {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .heading-group .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.25);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #34d399;
+            margin-bottom: 24px;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #34d399;
+            animation: pulse-dot 2s ease infinite;
+        }
+
+        @keyframes pulse-dot {
+
+            0%,
+            100% {
+                opacity: 1;
+                box-shadow: 0 0 0 0 rgba(52, 211, 153, 0.5);
+            }
+
+            50% {
+                opacity: 0.7;
+                box-shadow: 0 0 0 6px rgba(52, 211, 153, 0);
+            }
+        }
+
+        .heading-group h1 {
+            font-size: clamp(32px, 5vw, 52px);
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 16px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .heading-group h1 .gradient-text {
+            background: linear-gradient(135deg, #34d399, #3b82f6, #a78bfa);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .heading-group p {
+            font-size: 18px;
+            color: #94a3b8;
+            max-width: 520px;
+            margin: 0 auto;
+            line-height: 1.65;
+            animation: fadeInDown 1s ease;
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ===== ROLE CARDS ===== */
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 28px;
+            max-width: 840px;
+            width: 100%;
+            animation: fadeInUp 0.8s ease 0.3s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .role-card {
+            position: relative;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 24px;
+            padding: 40px 36px 36px;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            overflow: hidden;
+        }
+
+        .role-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            background: linear-gradient(135deg, transparent 40%, var(--card-glow));
+            opacity: 0;
+            transition: opacity 0.35s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--card-border);
+            box-shadow: 0 20px 60px -10px var(--card-shadow);
+        }
+
+        .role-card:hover::before {
+            opacity: 1;
+        }
+
+        .role-card:active {
+            transform: translateY(-2px) scale(0.98);
+        }
+
+        /* ASHA Worker card */
+        .role-card.asha {
+            --card-glow: rgba(16, 185, 129, 0.08);
+            --card-border: rgba(16, 185, 129, 0.35);
+            --card-shadow: rgba(16, 185, 129, 0.15);
+        }
+
+        /* Dashboard card */
+        .role-card.dashboard {
+            --card-glow: rgba(59, 130, 246, 0.08);
+            --card-border: rgba(59, 130, 246, 0.35);
+            --card-shadow: rgba(59, 130, 246, 0.15);
+        }
+
+        .role-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 24px;
+            font-size: 36px;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .role-card:hover .role-icon {
+            transform: scale(1.1) rotate(-4deg);
+        }
+
+        .role-card.asha .role-icon {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.25));
+            box-shadow: 0 8px 32px rgba(16, 185, 129, 0.15);
+        }
+
+        .role-card.dashboard .role-icon {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.15), rgba(99, 102, 241, 0.25));
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.15);
+        }
+
+        .role-card h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 10px;
+            letter-spacing: -0.5px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .role-card p {
+            font-size: 15px;
+            color: #94a3b8;
+            line-height: 1.6;
+            margin-bottom: 28px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .role-cta {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            z-index: 2;
+            transition: gap 0.3s;
+        }
+
+        .role-card.asha .role-cta {
+            color: #34d399;
+        }
+
+        .role-card.dashboard .role-cta {
+            color: #60a5fa;
+        }
+
+        .role-card:hover .role-cta {
+            gap: 16px;
+        }
+
+        .role-cta svg {
+            width: 18px;
+            height: 18px;
+            transition: transform 0.3s;
+        }
+
+        .role-card:hover .role-cta svg {
+            transform: translateX(4px);
+        }
+
+        /* ===== FEATURES ROW ===== */
+        .features-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 56px;
+            animation: fadeInUp 1s ease 0.6s both;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        .feature-item svg {
+            width: 18px;
+            height: 18px;
+            color: #475569;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+            font-size: 13px;
+            color: #475569;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 720px) {
+            .role-grid {
+                grid-template-columns: 1fr;
+                max-width: 400px;
+            }
+
+            .top-bar {
+                padding: 20px 20px;
+            }
+
+            .top-bar-tagline {
+                display: none;
+            }
+
+            .features-row {
+                flex-direction: column;
+                gap: 16px;
+            }
+        }
+
+        /* ===== PARTICLE SPARKLE ===== */
+        .sparkle {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.6);
+            pointer-events: none;
+            animation: sparkle-float 4s ease-in-out infinite;
+        }
+
+        @keyframes sparkle-float {
+
+            0%,
+            100% {
+                opacity: 0;
+                transform: translateY(0);
+            }
+
+            50% {
+                opacity: 1;
+                transform: translateY(-30px);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Animated Background -->
+    <div class="bg-canvas">
+        <div class="orb orb-1"></div>
+        <div class="orb orb-2"></div>
+        <div class="orb orb-3"></div>
+    </div>
+    <div class="noise"></div>
+
+    <!-- Header -->
+    <div class="top-bar">
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24" fill="none">
+                    <path d="M12 2v20M2 12h20" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+                </svg>
+            </div>
+            <span class="brand-text">NeoConnect</span>
+        </div>
+        <span class="top-bar-tagline">Rural Neonatal Care Platform</span>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="heading-group">
+            <div class="badge"><span class="badge-dot"></span> AI-Powered Healthcare</div>
+            <h1>Welcome to <span class="gradient-text">NeoConnect</span></h1>
+            <p>Select your role to access the platform. ASHA workers can upload scans, supervisors can monitor real-time
+                insights.</p>
+        </div>
+
+        <div class="role-grid">
+            <!-- ASHA Worker Card -->
+            <a href="asha.html" class="role-card asha" id="role-asha">
+                <div class="role-icon">👩‍⚕️</div>
+                <h2>ASHA Worker</h2>
+                <p>Upload ultrasound scans, receive AI-powered risk assessments, and get instant guidance in your
+                    language.</p>
+                <span class="role-cta">
+                    Open Interface
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </span>
+            </a>
+
+            <!-- Dashboard Card -->
+            <a href="dashboard.html" class="role-card dashboard" id="role-dashboard">
+                <div class="role-icon">📊</div>
+                <h2>Supervisor Dashboard</h2>
+                <p>Monitor village risk heatmaps, track ASHA worker activity, and manage micro-hub resources in real
+                    time.</p>
+                <span class="role-cta">
+                    Open Dashboard
+                    <svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                    </svg>
+                </span>
+            </a>
+        </div>
+
+        <!-- Features Row -->
+        <div class="features-row">
+            <div class="feature-item">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+                End-to-End Encrypted
+            </div>
+            <div class="feature-item">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Real-time Processing
+            </div>
+            <div class="feature-item">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M10.5 21l5.25-11.25L21 21m-9-3h7.5M3 5.621a48.474 48.474 0 016-.371m0 0c1.12 0 2.233.038 3.334.114M9 5.25V3m3.334 2.364C11.176 10.658 7.69 15.08 3 17.502m9.334-12.138c.896.061 1.785.147 2.666.257m-4.589 8.495a18.023 18.023 0 01-3.827-5.802" />
+                </svg>
+                Hindi &amp; English Support
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        &copy; 2026 NeoConnect &mdash; Saving newborn lives through AI
+    </div>
+
+    <script>
+        // Add sparkle particles to cards on hover
+        document.querySelectorAll('.role-card').forEach(card => {
+            card.addEventListener('mouseenter', () => {
+                for (let i = 0; i < 5; i++) {
+                    const sparkle = document.createElement('div');
+                    sparkle.className = 'sparkle';
+                    sparkle.style.left = Math.random() * 100 + '%';
+                    sparkle.style.top = Math.random() * 100 + '%';
+                    sparkle.style.animationDelay = Math.random() * 1.5 + 's';
+                    card.appendChild(sparkle);
+                    setTimeout(() => sparkle.remove(), 4000);
+                }
+            });
+        });
+
+        // Subtle parallax on mouse move
+        const orbs = document.querySelectorAll('.orb');
+        document.addEventListener('mousemove', (e) => {
+            const x = (e.clientX / window.innerWidth - 0.5) * 30;
+            const y = (e.clientY / window.innerHeight - 0.5) * 30;
+            orbs.forEach((orb, i) => {
+                const speed = (i + 1) * 0.5;
+                orb.style.transform = `translate(${x * speed}px, ${y * speed}px)`;
+            });
+        });
+    </script>
+</body>
+
+</html>
